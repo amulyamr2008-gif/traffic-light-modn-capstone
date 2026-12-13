@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Digital Logic Capstone: Traffic-Light Moore FSM & Mod-6 Synchronous Counter</title>
+<style>
+  @page {
+    size: letter;
+    margin: 0.52in 0.58in;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    color: #0f172a;
+    font-size: 10pt;
+    line-height: 1.44;
+    margin: 0;
+    padding: 0;
+  }
+  .header-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 18px 22px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+  }
+  .header-banner .kicker {
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    color: #93c5fd;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .header-banner h1 {
+    font-size: 17pt;
+    margin: 0 0 6px 0;
+    line-height: 1.2;
+    font-weight: 800;
+  }
+  .header-banner .subtitle {
+    font-size: 9.5pt;
+    color: #e2e8f0;
+    margin: 0;
+  }
+  h2 {
+    font-size: 13pt;
+    color: #1e3a8a;
+    border-bottom: 2px solid #cbd5e1;
+    padding-bottom: 4px;
+    margin: 14px 0 8px 0;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 10.5pt;
+    color: #0f172a;
+    margin: 10px 0 5px 0;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 7px 0; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 10px 12px;
+    break-inside: avoid;
+  }
+  .fig-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 10px;
+    margin: 8px 0 10px 0;
+    break-inside: avoid;
+  }
+  .fig-cap {
+    font-size: 8.5pt;
+    color: #475569;
+    text-align: center;
+    margin-top: 5px;
+    font-weight: 600;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+    margin: 6px 0 10px 0;
+    break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 3.5px 5px;
+    text-align: center;
+  }
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    font-weight: 700;
+  }
+  .row-even { background: #ffffff; }
+  .row-odd { background: #f8fafc; }
+  .row-tc { background: #fef3c7; font-weight: 700; }
+  .row-unused { background: #fef2f2; color: #991b1b; }
+  .hl { background: #eff6ff; font-weight: 700; color: #1d4ed8; }
+  .g-on { background: #dcfce7; font-weight: 700; color: #15803d; }
+  .y-on { background: #fef3c7; font-weight: 700; color: #b45309; }
+  .r-on { background: #fee2e2; font-weight: 700; color: #b91c1c; }
+  .tc-on { background: #fde68a; font-weight: 800; color: #92400e; }
+  .wrap-on { background: #fee2e2; font-weight: 700; color: #b91c1c; }
+  .kmap-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px;
+    text-align: center;
+    break-inside: avoid;
+  }
+  .kmap-title {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+  .kmap-eq {
+    font-size: 8.8pt;
+    color: #1e293b;
+    background: #f1f5f9;
+    border-radius: 4px;
+    padding: 4px 6px;
+    margin-top: 4px;
+  }
+  .proof-box {
+    background: #f8fafc;
+    border-left: 4px solid #2563eb;
+    padding: 9px 12px;
+    border-radius: 0 6px 6px 0;
+    margin: 8px 0;
+    break-inside: avoid;
+  }
+  .reflection-box {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-left: 4px solid #0284c7;
+    border-radius: 0 6px 6px 0;
+    padding: 11px 14px;
+    margin-top: 8px;
+    break-inside: avoid;
+  }
+  .page-break { page-break-before: always; }
+  code {
+    font-family: Consolas, 'Courier New', monospace;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 8.8pt;
+  }
+  ul { margin: 4px 0 6px 18px; padding: 0; }
+  li { margin-bottom: 3px; }
+</style>
+</head>
+<body>
+
+<div class="header-banner">
+  <div class="kicker">Digital Logic Design Capstone</div>
+  <h1>Two-Road Traffic-Light Controller (Moore FSM) &amp; Mod-6 Synchronous Counter</h1>
+  <p class="subtitle">Complete state tables, binary state assignment, Karnaugh-map minimization, gate/flip-flop schematics, wrap-around proof, and architectural reflection.</p>
+</div>
+
+<h2>1. Circuit 1: Two-Road Traffic-Light Controller (Moore FSM)</h2>
+
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;">1.1 Architecture &amp; Signal Specification</h3>
+    <ul>
+      <li><b>Intersection:</b> Road A (North–South artery) and Road B (East–West cross street).</li>
+      <li><b>Inputs:</b> <code>T<sub>A</sub></code>, <code>T<sub>B</sub></code> (vehicle presence sensors: <code>1</code> = car waiting, <code>0</code> = empty), rising-edge <code>CLK</code>, active-low asynchronous reset <code>RST_N</code>.</li>
+      <li><b>Moore Outputs (6 active-high lamps):</b> <code>G<sub>A</sub>, Y<sub>A</sub>, R<sub>A</sub></code> and <code>G<sub>B</sub>, Y<sub>B</sub>, R<sub>B</sub></code>.</li>
+      <li><b>Policy:</b> Hold Green on the active road while its sensor is asserted; on <code>0</code>, insert a deterministic 1-cycle Yellow phase before granting Green to the cross road.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">1.2 State Assignment (2 D Flip-Flops: Q<sub>1</sub>, Q<sub>0</sub>)</h3>
+    <table>
+      <tr><th>State</th><th>Q<sub>1</sub> Q<sub>0</sub></th><th>Road A</th><th>Road B</th><th>G<sub>A</sub>Y<sub>A</sub>R<sub>A</sub> G<sub>B</sub>Y<sub>B</sub>R<sub>B</sub></th></tr>
+      <tr><td><b>S0</b></td><td class="hl">0 0</td><td class="g-on">GREEN</td><td class="r-on">RED</td><td>1 0 0 &nbsp; 0 0 1</td></tr>
+      <tr><td><b>S1</b></td><td class="hl">0 1</td><td class="y-on">YELLOW</td><td class="r-on">RED</td><td>0 1 0 &nbsp; 0 0 1</td></tr>
+      <tr><td><b>S2</b></td><td class="hl">1 0</td><td class="r-on">RED</td><td class="g-on">GREEN</td><td>0 0 1 &nbsp; 1 0 0</td></tr>
+      <tr><td><b>S3</b></td><td class="hl">1 1</td><td class="r-on">RED</td><td class="y-on">YELLOW</td><td>0 0 1 &nbsp; 0 1 0</td></tr>
+    </table>
+    <p style="font-size:8.4pt;color:#475569;margin:0;">Notice <code>Q<sub>1</sub></code> directly encodes which road holds right-of-way (<code>0</code> = Road A, <code>1</code> = Road B), simplifying both Red lamps to single wires.</p>
+  </div>
+</div>
+
+<div class="fig-box">
+  
+<svg viewBox="0 0 740 245" width="100%" style="font-family:'Segoe UI',Arial,sans-serif;">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-rst" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <!-- Reset arrow -->
+  <path d="M 24 125 L 82 125" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-rst)"/>
+  <text x="48" y="116" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">RST_N = 0</text>
+
+  <!-- S0 (00) -->
+  <g transform="translate(145,125)">
+    <circle r="54" fill="#f0fdf4" stroke="#15803d" stroke-width="2.2"/>
+    <text y="-22" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">S0 (00)</text>
+    <line x1="-38" y1="-13" x2="38" y2="-13" stroke="#86efac" stroke-width="1"/>
+    <text y="3" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d">A: GREEN</text>
+    <text y="18" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">B: RED</text>
+    <text y="34" text-anchor="middle" font-size="9" fill="#475569">100 001</text>
+  </g>
+  <!-- Self loop S0 -->
+  <path d="M 118 76 C 102 25, 188 25, 172 76" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <rect x="122" y="21" width="46" height="17" rx="4" fill="#fff"/>
+  <text x="145" y="33" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">T<tspan baseline-shift="sub" font-size="8">A</tspan> = 1</text>
+
+  <!-- S1 (01) -->
+  <g transform="translate(325,125)">
+    <circle r="54" fill="#fffbeb" stroke="#b45309" stroke-width="2.2"/>
+    <text y="-22" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">S1 (01)</text>
+    <line x1="-38" y1="-13" x2="38" y2="-13" stroke="#fcd34d" stroke-width="1"/>
+    <text y="3" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">A: YELLOW</text>
+    <text y="18" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">B: RED</text>
+    <text y="34" text-anchor="middle" font-size="9" fill="#475569">010 001</text>
+  </g>
+
+  <!-- S2 (10) -->
+  <g transform="translate(505,125)">
+    <circle r="54" fill="#f0fdf4" stroke="#15803d" stroke-width="2.2"/>
+    <text y="-22" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">S2 (10)</text>
+    <line x1="-38" y1="-13" x2="38" y2="-13" stroke="#86efac" stroke-width="1"/>
+    <text y="3" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">A: RED</text>
+    <text y="18" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d">B: GREEN</text>
+    <text y="34" text-anchor="middle" font-size="9" fill="#475569">001 100</text>
+  </g>
+  <!-- Self loop S2 -->
+  <path d="M 478 76 C 462 25, 548 25, 532 76" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <rect x="482" y="21" width="46" height="17" rx="4" fill="#fff"/>
+  <text x="505" y="33" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">T<tspan baseline-shift="sub" font-size="8">B</tspan> = 1</text>
+
+  <!-- S3 (11) -->
+  <g transform="translate(675,125)">
+    <circle r="54" fill="#fffbeb" stroke="#b45309" stroke-width="2.2"/>
+    <text y="-22" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">S3 (11)</text>
+    <line x1="-38" y1="-13" x2="38" y2="-13" stroke="#fcd34d" stroke-width="1"/>
+    <text y="3" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">A: RED</text>
+    <text y="18" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">B: YELLOW</text>
+    <text y="34" text-anchor="middle" font-size="9" fill="#475569">001 010</text>
+  </g>
+
+  <!-- S0 -> S1 -->
+  <path d="M 201 125 L 265 125" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="233" y="116" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">T<tspan baseline-shift="sub" font-size="8">A</tspan> = 0</text>
+
+  <!-- S1 -> S2 -->
+  <path d="M 381 125 L 445 125" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="413" y="116" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Always (1)</text>
+
+  <!-- S2 -> S3 -->
+  <path d="M 561 125 L 615 125" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="588" y="116" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">T<tspan baseline-shift="sub" font-size="8">B</tspan> = 0</text>
+
+  <!-- S3 -> S0 return arc -->
+  <path d="M 675 181 C 675 232, 145 232, 145 185" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+  <rect x="372" y="212" width="76" height="18" rx="4" fill="#fff"/>
+  <text x="410" y="225" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">Always (1)</text>
+</svg>
+
+  <div class="fig-cap">Figure 1.1: Moore FSM state transition diagram. Lamp outputs depend exclusively on state (inside circles).</div>
+</div>
+
+<h3>1.3 Complete State Transition &amp; Output Table</h3>
+<table>
+  <tr>
+    <th rowspan="2">Present State</th><th rowspan="2">Q<sub>1</sub></th><th rowspan="2">Q<sub>0</sub></th>
+    <th rowspan="2">T<sub>A</sub></th><th rowspan="2">T<sub>B</sub></th>
+    <th rowspan="2">Next State</th><th rowspan="2">D<sub>1</sub> (Q<sub>1</sub><sup>+</sup>)</th><th rowspan="2">D<sub>0</sub> (Q<sub>0</sub><sup>+</sup>)</th>
+    <th colspan="3">Road A Outputs</th><th colspan="3">Road B Outputs</th>
+  </tr>
+  <tr>
+    <th>G<sub>A</sub></th><th>Y<sub>A</sub></th><th>R<sub>A</sub></th><th>G<sub>B</sub></th><th>Y<sub>B</sub></th><th>R<sub>B</sub></th>
+  </tr>
+  <tr class="row-even">
+          <td><b>S0</b></td><td>0</td><td>0</td>
+          <td>0</td><td>0</td>
+          <td><b>S1</b></td><td class="hl">0</td><td class="hl">1</td>
+          <td class="g-on">1</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="r-on">1</td>
+        </tr><tr class="row-even">
+          <td><b>S0</b></td><td>0</td><td>0</td>
+          <td>0</td><td>1</td>
+          <td><b>S1</b></td><td class="hl">0</td><td class="hl">1</td>
+          <td class="g-on">1</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="r-on">1</td>
+        </tr><tr class="row-even">
+          <td><b>S0</b></td><td>0</td><td>0</td>
+          <td>1</td><td>0</td>
+          <td><b>S0</b></td><td class="hl">0</td><td class="hl">0</td>
+          <td class="g-on">1</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="r-on">1</td>
+        </tr><tr class="row-even">
+          <td><b>S0</b></td><td>0</td><td>0</td>
+          <td>1</td><td>1</td>
+          <td><b>S0</b></td><td class="hl">0</td><td class="hl">0</td>
+          <td class="g-on">1</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="r-on">1</td>
+        </tr><tr class="row-odd">
+          <td><b>S1</b></td><td>0</td><td>1</td>
+          <td>0</td><td>0</td>
+          <td><b>S2</b></td><td class="hl">1</td><td class="hl">0</td>
+          <td class="">0</td>
+          <td class="y-on">1</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="r-on">1</td>
+        </tr><tr class="row-odd">
+          <td><b>S1</b></td><td>0</td><td>1</td>
+          <td>0</td><td>1</td>
+          <td><b>S2</b></td><td class="hl">1</td><td class="hl">0</td>
+          <td class="">0</td>
+          <td class="y-on">1</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="r-on">1</td>
+        </tr><tr class="row-odd">
+          <td><b>S1</b></td><td>0</td><td>1</td>
+          <td>1</td><td>0</td>
+          <td><b>S2</b></td><td class="hl">1</td><td class="hl">0</td>
+          <td class="">0</td>
+          <td class="y-on">1</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="r-on">1</td>
+        </tr><tr class="row-odd">
+          <td><b>S1</b></td><td>0</td><td>1</td>
+          <td>1</td><td>1</td>
+          <td><b>S2</b></td><td class="hl">1</td><td class="hl">0</td>
+          <td class="">0</td>
+          <td class="y-on">1</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="r-on">1</td>
+        </tr><tr class="row-even">
+          <td><b>S2</b></td><td>1</td><td>0</td>
+          <td>0</td><td>0</td>
+          <td><b>S3</b></td><td class="hl">1</td><td class="hl">1</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="r-on">1</td>
+          <td class="g-on">1</td>
+          <td class="">0</td>
+          <td class="">0</td>
+        </tr><tr class="row-even">
+          <td><b>S2</b></td><td>1</td><td>0</td>
+          <td>0</td><td>1</td>
+          <td><b>S2</b></td><td class="hl">1</td><td class="hl">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="r-on">1</td>
+          <td class="g-on">1</td>
+          <td class="">0</td>
+          <td class="">0</td>
+        </tr><tr class="row-even">
+          <td><b>S2</b></td><td>1</td><td>0</td>
+          <td>1</td><td>0</td>
+          <td><b>S3</b></td><td class="hl">1</td><td class="hl">1</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="r-on">1</td>
+          <td class="g-on">1</td>
+          <td class="">0</td>
+          <td class="">0</td>
+        </tr><tr class="row-even">
+          <td><b>S2</b></td><td>1</td><td>0</td>
+          <td>1</td><td>1</td>
+          <td><b>S2</b></td><td class="hl">1</td><td class="hl">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="r-on">1</td>
+          <td class="g-on">1</td>
+          <td class="">0</td>
+          <td class="">0</td>
+        </tr><tr class="row-odd">
+          <td><b>S3</b></td><td>1</td><td>1</td>
+          <td>0</td><td>0</td>
+          <td><b>S0</b></td><td class="hl">0</td><td class="hl">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="r-on">1</td>
+          <td class="">0</td>
+          <td class="y-on">1</td>
+          <td class="">0</td>
+        </tr><tr class="row-odd">
+          <td><b>S3</b></td><td>1</td><td>1</td>
+          <td>0</td><td>1</td>
+          <td><b>S0</b></td><td class="hl">0</td><td class="hl">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="r-on">1</td>
+          <td class="">0</td>
+          <td class="y-on">1</td>
+          <td class="">0</td>
+        </tr><tr class="row-odd">
+          <td><b>S3</b></td><td>1</td><td>1</td>
+          <td>1</td><td>0</td>
+          <td><b>S0</b></td><td class="hl">0</td><td class="hl">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="r-on">1</td>
+          <td class="">0</td>
+          <td class="y-on">1</td>
+          <td class="">0</td>
+        </tr><tr class="row-odd">
+          <td><b>S3</b></td><td>1</td><td>1</td>
+          <td>1</td><td>1</td>
+          <td><b>S0</b></td><td class="hl">0</td><td class="hl">0</td>
+          <td class="">0</td>
+          <td class="">0</td>
+          <td class="r-on">1</td>
+          <td class="">0</td>
+          <td class="y-on">1</td>
+          <td class="">0</td>
+        </tr>
+</table>
+
+<div class="page-break"></div>
+
+<h3>1.4 Karnaugh Maps: Next-State Logic (D<sub>1</sub>, D<sub>0</sub>)</h3>
+<div class="grid-2">
+  
+    <div class="kmap-card">
+      <div class="kmap-title">Next-State D₁ (MSB)</div>
+      <svg viewBox="0 0 262 218" width="100%" style="max-width:262px;font-family:'Segoe UI',Arial,sans-serif;"><line x1="28" y1="24" x2="70" y2="58" stroke="#475569" stroke-width="1.2"/><text x="26" y="51" font-size="10.5" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="8">1</tspan>Q<tspan baseline-shift="sub" font-size="8">0</tspan></text><text x="66" y="30" text-anchor="end" font-size="10.5" font-weight="700" fill="#1e293b">T<tspan baseline-shift="sub" font-size="8">A</tspan>T<tspan baseline-shift="sub" font-size="8">B</tspan></text><text x="91" y="50" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">00</text><text x="133" y="50" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">01</text><text x="175" y="50" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">11</text><text x="217" y="50" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">10</text><text x="60" y="79" text-anchor="end" font-size="11" font-weight="600" fill="#334155">00</text><rect x="70" y="58" width="42" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="91" y="80" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><rect x="112" y="58" width="42" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="133" y="80" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><rect x="154" y="58" width="42" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="175" y="80" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><rect x="196" y="58" width="42" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="217" y="80" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><text x="60" y="113" text-anchor="end" font-size="11" font-weight="600" fill="#334155">01</text><rect x="70" y="92" width="42" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="91" y="114" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">1</text><rect x="112" y="92" width="42" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="133" y="114" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">1</text><rect x="154" y="92" width="42" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="175" y="114" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">1</text><rect x="196" y="92" width="42" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="217" y="114" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">1</text><text x="60" y="147" text-anchor="end" font-size="11" font-weight="600" fill="#334155">11</text><rect x="70" y="126" width="42" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="91" y="148" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><rect x="112" y="126" width="42" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="133" y="148" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><rect x="154" y="126" width="42" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="175" y="148" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><rect x="196" y="126" width="42" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="217" y="148" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><text x="60" y="181" text-anchor="end" font-size="11" font-weight="600" fill="#334155">10</text><rect x="70" y="160" width="42" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="91" y="182" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">1</text><rect x="112" y="160" width="42" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="133" y="182" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">1</text><rect x="154" y="160" width="42" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="175" y="182" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">1</text><rect x="196" y="160" width="42" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="217" y="182" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">1</text><rect x="70" y="58" width="168" height="136" fill="none" stroke="#334155" stroke-width="1.6"/><rect x="74" y="96" width="160" height="26" rx="8" ry="8" fill="#2563eb" fill-opacity="0.12" stroke="#2563eb" stroke-width="2"/><rect x="74" y="164" width="160" height="26" rx="8" ry="8" fill="#059669" fill-opacity="0.12" stroke="#059669" stroke-width="2"/></svg>
+      <div class="kmap-eq">D<sub>1</sub> = Q<sub>1</sub>'Q<sub>0</sub> + Q<sub>1</sub>Q<sub>0</sub>' = <b>Q<sub>1</sub> ⊕ Q<sub>0</sub></b></div>
+    </div>
+  
+  
+    <div class="kmap-card">
+      <div class="kmap-title">Next-State D₀ (LSB)</div>
+      <svg viewBox="0 0 262 218" width="100%" style="max-width:262px;font-family:'Segoe UI',Arial,sans-serif;"><line x1="28" y1="24" x2="70" y2="58" stroke="#475569" stroke-width="1.2"/><text x="26" y="51" font-size="10.5" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="8">1</tspan>Q<tspan baseline-shift="sub" font-size="8">0</tspan></text><text x="66" y="30" text-anchor="end" font-size="10.5" font-weight="700" fill="#1e293b">T<tspan baseline-shift="sub" font-size="8">A</tspan>T<tspan baseline-shift="sub" font-size="8">B</tspan></text><text x="91" y="50" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">00</text><text x="133" y="50" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">01</text><text x="175" y="50" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">11</text><text x="217" y="50" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">10</text><text x="60" y="79" text-anchor="end" font-size="11" font-weight="600" fill="#334155">00</text><rect x="70" y="58" width="42" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="91" y="80" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">1</text><rect x="112" y="58" width="42" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="133" y="80" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">1</text><rect x="154" y="58" width="42" height="34" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="175" y="80" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><rect x="196" y="58" width="42" height="34" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="217" y="80" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><text x="60" y="113" text-anchor="end" font-size="11" font-weight="600" fill="#334155">01</text><rect x="70" y="92" width="42" height="34" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="91" y="114" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><rect x="112" y="92" width="42" height="34" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="133" y="114" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><rect x="154" y="92" width="42" height="34" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="175" y="114" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><rect x="196" y="92" width="42" height="34" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="217" y="114" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><text x="60" y="147" text-anchor="end" font-size="11" font-weight="600" fill="#334155">11</text><rect x="70" y="126" width="42" height="34" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="91" y="148" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><rect x="112" y="126" width="42" height="34" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="133" y="148" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><rect x="154" y="126" width="42" height="34" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="175" y="148" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><rect x="196" y="126" width="42" height="34" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="217" y="148" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><text x="60" y="181" text-anchor="end" font-size="11" font-weight="600" fill="#334155">10</text><rect x="70" y="160" width="42" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="91" y="182" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">1</text><rect x="112" y="160" width="42" height="34" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="133" y="182" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><rect x="154" y="160" width="42" height="34" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="175" y="182" text-anchor="middle" font-size="13.5" font-weight="400" fill="#94a3b8">0</text><rect x="196" y="160" width="42" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="217" y="182" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">1</text><rect x="70" y="58" width="168" height="136" fill="none" stroke="#334155" stroke-width="1.6"/><rect x="74" y="62" width="76" height="26" rx="8" ry="8" fill="#2563eb" fill-opacity="0.12" stroke="#2563eb" stroke-width="2"/><path d="M 68 164 L 108 164 Q 112 164 112 169 L 112 185 Q 112 190 108 190 L 68 190" fill="#9333ea" fill-opacity="0.13" stroke="#9333ea" stroke-width="2"/><path d="M 240 164 L 200 164 Q 196 164 196 169 L 196 185 Q 196 190 200 190 L 240 190" fill="#9333ea" fill-opacity="0.13" stroke="#9333ea" stroke-width="2"/></svg>
+      <div class="kmap-eq">D<sub>0</sub> = Q<sub>1</sub>'Q<sub>0</sub>'T<sub>A</sub>' + Q<sub>1</sub>Q<sub>0</sub>'T<sub>B</sub>' = <b>Q<sub>0</sub>'(Q<sub>1</sub>'T<sub>A</sub>' + Q<sub>1</sub>T<sub>B</sub>')</b></div>
+    </div>
+  
+</div>
+
+<h3>1.5 Karnaugh Maps: Moore Output Logic &amp; Safety Invariant</h3>
+<div class="grid-3">
+  
+    <div class="kmap-card kmap-small">
+      <div class="kmap-title">G<sub>A</sub> (Road A Green)</div>
+      <svg viewBox="0 0 140 118" width="100%" style="max-width:140px;font-family:'Segoe UI',Arial,sans-serif;"><line x1="18" y1="18" x2="48" y2="44" stroke="#475569" stroke-width="1.1"/><text x="16" y="39" font-size="9.5" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">1</tspan></text><text x="44" y="22" text-anchor="end" font-size="9.5" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">0</tspan></text><text x="67" y="38" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">0</text><text x="105" y="38" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">1</text><text x="40" y="63" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">0</text><rect x="48" y="44" width="38" height="30" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="67" y="63" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">1</text><rect x="86" y="44" width="38" height="30" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="105" y="63" text-anchor="middle" font-size="12.5" font-weight="400" fill="#94a3b8">0</text><text x="40" y="93" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">1</text><rect x="48" y="74" width="38" height="30" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="67" y="93" text-anchor="middle" font-size="12.5" font-weight="400" fill="#94a3b8">0</text><rect x="86" y="74" width="38" height="30" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="105" y="93" text-anchor="middle" font-size="12.5" font-weight="400" fill="#94a3b8">0</text><rect x="48" y="44" width="76" height="60" fill="none" stroke="#334155" stroke-width="1.5"/><rect x="52" y="48" width="30" height="22" rx="7" ry="7" fill="#16a34a" fill-opacity="0.14" stroke="#16a34a" stroke-width="1.8"/></svg>
+      <div class="kmap-eq"><b>G<sub>A</sub> = Q<sub>1</sub>' · Q<sub>0</sub>'</b></div>
+    </div>
+  
+    <div class="kmap-card kmap-small">
+      <div class="kmap-title">Y<sub>A</sub> (Road A Yellow)</div>
+      <svg viewBox="0 0 140 118" width="100%" style="max-width:140px;font-family:'Segoe UI',Arial,sans-serif;"><line x1="18" y1="18" x2="48" y2="44" stroke="#475569" stroke-width="1.1"/><text x="16" y="39" font-size="9.5" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">1</tspan></text><text x="44" y="22" text-anchor="end" font-size="9.5" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">0</tspan></text><text x="67" y="38" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">0</text><text x="105" y="38" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">1</text><text x="40" y="63" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">0</text><rect x="48" y="44" width="38" height="30" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="67" y="63" text-anchor="middle" font-size="12.5" font-weight="400" fill="#94a3b8">0</text><rect x="86" y="44" width="38" height="30" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="105" y="63" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">1</text><text x="40" y="93" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">1</text><rect x="48" y="74" width="38" height="30" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="67" y="93" text-anchor="middle" font-size="12.5" font-weight="400" fill="#94a3b8">0</text><rect x="86" y="74" width="38" height="30" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="105" y="93" text-anchor="middle" font-size="12.5" font-weight="400" fill="#94a3b8">0</text><rect x="48" y="44" width="76" height="60" fill="none" stroke="#334155" stroke-width="1.5"/><rect x="90" y="48" width="30" height="22" rx="7" ry="7" fill="#d97706" fill-opacity="0.14" stroke="#d97706" stroke-width="1.8"/></svg>
+      <div class="kmap-eq"><b>Y<sub>A</sub> = Q<sub>1</sub>' · Q<sub>0</sub></b></div>
+    </div>
+  
+    <div class="kmap-card kmap-small">
+      <div class="kmap-title">R<sub>A</sub> (Road A Red)</div>
+      <svg viewBox="0 0 140 118" width="100%" style="max-width:140px;font-family:'Segoe UI',Arial,sans-serif;"><line x1="18" y1="18" x2="48" y2="44" stroke="#475569" stroke-width="1.1"/><text x="16" y="39" font-size="9.5" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">1</tspan></text><text x="44" y="22" text-anchor="end" font-size="9.5" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">0</tspan></text><text x="67" y="38" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">0</text><text x="105" y="38" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">1</text><text x="40" y="63" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">0</text><rect x="48" y="44" width="38" height="30" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="67" y="63" text-anchor="middle" font-size="12.5" font-weight="400" fill="#94a3b8">0</text><rect x="86" y="44" width="38" height="30" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="105" y="63" text-anchor="middle" font-size="12.5" font-weight="400" fill="#94a3b8">0</text><text x="40" y="93" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">1</text><rect x="48" y="74" width="38" height="30" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="67" y="93" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">1</text><rect x="86" y="74" width="38" height="30" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="105" y="93" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">1</text><rect x="48" y="44" width="76" height="60" fill="none" stroke="#334155" stroke-width="1.5"/><rect x="52" y="78" width="68" height="22" rx="7" ry="7" fill="#dc2626" fill-opacity="0.14" stroke="#dc2626" stroke-width="1.8"/></svg>
+      <div class="kmap-eq"><b>R<sub>A</sub> = Q<sub>1</sub></b></div>
+    </div>
+  
+    <div class="kmap-card kmap-small">
+      <div class="kmap-title">G<sub>B</sub> (Road B Green)</div>
+      <svg viewBox="0 0 140 118" width="100%" style="max-width:140px;font-family:'Segoe UI',Arial,sans-serif;"><line x1="18" y1="18" x2="48" y2="44" stroke="#475569" stroke-width="1.1"/><text x="16" y="39" font-size="9.5" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">1</tspan></text><text x="44" y="22" text-anchor="end" font-size="9.5" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">0</tspan></text><text x="67" y="38" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">0</text><text x="105" y="38" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">1</text><text x="40" y="63" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">0</text><rect x="48" y="44" width="38" height="30" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="67" y="63" text-anchor="middle" font-size="12.5" font-weight="400" fill="#94a3b8">0</text><rect x="86" y="44" width="38" height="30" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="105" y="63" text-anchor="middle" font-size="12.5" font-weight="400" fill="#94a3b8">0</text><text x="40" y="93" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">1</text><rect x="48" y="74" width="38" height="30" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="67" y="93" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">1</text><rect x="86" y="74" width="38" height="30" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="105" y="93" text-anchor="middle" font-size="12.5" font-weight="400" fill="#94a3b8">0</text><rect x="48" y="44" width="76" height="60" fill="none" stroke="#334155" stroke-width="1.5"/><rect x="52" y="78" width="30" height="22" rx="7" ry="7" fill="#16a34a" fill-opacity="0.14" stroke="#16a34a" stroke-width="1.8"/></svg>
+      <div class="kmap-eq"><b>G<sub>B</sub> = Q<sub>1</sub> · Q<sub>0</sub>'</b></div>
+    </div>
+  
+    <div class="kmap-card kmap-small">
+      <div class="kmap-title">Y<sub>B</sub> (Road B Yellow)</div>
+      <svg viewBox="0 0 140 118" width="100%" style="max-width:140px;font-family:'Segoe UI',Arial,sans-serif;"><line x1="18" y1="18" x2="48" y2="44" stroke="#475569" stroke-width="1.1"/><text x="16" y="39" font-size="9.5" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">1</tspan></text><text x="44" y="22" text-anchor="end" font-size="9.5" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">0</tspan></text><text x="67" y="38" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">0</text><text x="105" y="38" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">1</text><text x="40" y="63" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">0</text><rect x="48" y="44" width="38" height="30" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="67" y="63" text-anchor="middle" font-size="12.5" font-weight="400" fill="#94a3b8">0</text><rect x="86" y="44" width="38" height="30" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="105" y="63" text-anchor="middle" font-size="12.5" font-weight="400" fill="#94a3b8">0</text><text x="40" y="93" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">1</text><rect x="48" y="74" width="38" height="30" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="67" y="93" text-anchor="middle" font-size="12.5" font-weight="400" fill="#94a3b8">0</text><rect x="86" y="74" width="38" height="30" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="105" y="93" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">1</text><rect x="48" y="44" width="76" height="60" fill="none" stroke="#334155" stroke-width="1.5"/><rect x="90" y="78" width="30" height="22" rx="7" ry="7" fill="#d97706" fill-opacity="0.14" stroke="#d97706" stroke-width="1.8"/></svg>
+      <div class="kmap-eq"><b>Y<sub>B</sub> = Q<sub>1</sub> · Q<sub>0</sub></b></div>
+    </div>
+  
+    <div class="kmap-card kmap-small">
+      <div class="kmap-title">R<sub>B</sub> (Road B Red)</div>
+      <svg viewBox="0 0 140 118" width="100%" style="max-width:140px;font-family:'Segoe UI',Arial,sans-serif;"><line x1="18" y1="18" x2="48" y2="44" stroke="#475569" stroke-width="1.1"/><text x="16" y="39" font-size="9.5" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">1</tspan></text><text x="44" y="22" text-anchor="end" font-size="9.5" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">0</tspan></text><text x="67" y="38" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">0</text><text x="105" y="38" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">1</text><text x="40" y="63" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">0</text><rect x="48" y="44" width="38" height="30" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="67" y="63" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">1</text><rect x="86" y="44" width="38" height="30" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="105" y="63" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">1</text><text x="40" y="93" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">1</text><rect x="48" y="74" width="38" height="30" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="67" y="93" text-anchor="middle" font-size="12.5" font-weight="400" fill="#94a3b8">0</text><rect x="86" y="74" width="38" height="30" fill="#fff" stroke="#94a3b8" stroke-width="1"/><text x="105" y="93" text-anchor="middle" font-size="12.5" font-weight="400" fill="#94a3b8">0</text><rect x="48" y="44" width="76" height="60" fill="none" stroke="#334155" stroke-width="1.5"/><rect x="52" y="48" width="68" height="22" rx="7" ry="7" fill="#dc2626" fill-opacity="0.14" stroke="#dc2626" stroke-width="1.8"/></svg>
+      <div class="kmap-eq"><b>R<sub>B</sub> = Q<sub>1</sub>'</b></div>
+    </div>
+  
+</div>
+
+<div class="proof-box">
+  <b>Mutual-Exclusion Safety Proof:</b> Across all states, <code>R<sub>A</sub> + R<sub>B</sub> = Q<sub>1</sub> + Q<sub>1</sub>' = 1</code> (at least one road is always Red), and <code>(G<sub>A</sub> + Y<sub>A</sub>) · (G<sub>B</sub> + Y<sub>B</sub>) = Q<sub>1</sub>' · Q<sub>1</sub> = 0</code> (conflicting green/yellow lights are algebraically impossible).
+</div>
+
+<h3>1.6 Final Gate &amp; Flip-Flop Circuit Diagram (Traffic-Light Controller)</h3>
+<div class="fig-box">
+  
+<svg viewBox="0 0 880 430" width="100%" style="font-family:'Segoe UI',Arial,sans-serif;background:#ffffff;">
+  <defs>
+    <!-- Standard AND gate at (0,0) width 40 height 30 -->
+    <g id="and2">
+      <path d="M 0 0 L 22 0 A 15 15 0 0 1 22 30 L 0 30 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="1.7"/>
+    </g>
+    <!-- 3-input AND gate width 42 height 34 -->
+    <g id="and3">
+      <path d="M 0 0 L 24 0 A 17 17 0 0 1 24 34 L 0 34 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="1.7"/>
+    </g>
+    <!-- OR gate width 42 height 30 -->
+    <g id="or2">
+      <path d="M 0 0 Q 10 15 0 30 L 18 30 Q 34 30 42 15 Q 34 0 18 0 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="1.7"/>
+    </g>
+    <!-- XOR gate width 46 height 30 -->
+    <g id="xor2">
+      <path d="M -6 0 Q 4 15 -6 30" fill="none" stroke="#0f172a" stroke-width="1.7"/>
+      <path d="M 0 0 Q 10 15 0 30 L 18 30 Q 34 30 42 15 Q 34 0 18 0 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="1.7"/>
+    </g>
+    <!-- Inverter -->
+    <g id="not1">
+      <polygon points="0,0 18,9 0,18" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+      <circle cx="22" cy="9" r="3.5" fill="#fff" stroke="#0f172a" stroke-width="1.6"/>
+    </g>
+  </defs>
+
+  <!-- Section labels -->
+  <text x="155" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">NEXT-STATE COMBINATIONAL LOGIC</text>
+  <text x="455" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">STATE REGISTER (2× D-FF)</text>
+  <text x="720" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">MOORE OUTPUT DECODER</text>
+
+  <!-- Vertical Feedback Rails (between Q1/Q1'/Q0/Q0' and Next-State Logic) -->
+  <!-- Feedback lines from FF outputs back to left rails:
+       Rail x=78: Q1
+       Rail x=96: Q1'
+       Rail x=114: Q0
+       Rail x=132: Q0'
+  -->
+  <line x1="78" y1="62" x2="78" y2="395" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <line x1="96" y1="62" x2="96" y2="395" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <line x1="114" y1="62" x2="114" y2="395" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <line x1="132" y1="62" x2="132" y2="395" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <text x="78" y="54" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Q₁</text>
+  <text x="96" y="54" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Q₁'</text>
+  <text x="114" y="54" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Q₀</text>
+  <text x="132" y="54" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Q₀'</text>
+
+  <!-- External Inputs TA, TB -->
+  <text x="14" y="195" font-size="11" font-weight="700" fill="#0f172a">T<tspan baseline-shift="sub" font-size="8">A</tspan></text>
+  <line x1="32" y1="191" x2="148" y2="191" stroke="#0f172a" stroke-width="1.5"/>
+  <use href="#not1" x="148" y="182"/>
+
+  <text x="14" y="253" font-size="11" font-weight="700" fill="#0f172a">T<tspan baseline-shift="sub" font-size="8">B</tspan></text>
+  <line x1="32" y1="249" x2="148" y2="249" stroke="#0f172a" stroke-width="1.5"/>
+  <use href="#not1" x="148" y="240"/>
+
+  <!-- D1 = Q1 XOR Q0 -->
+  <use href="#xor2" x="235" y="92"/>
+  <text x="255" y="111" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">XOR</text>
+  <!-- Q1 -> XOR top -->
+  <circle cx="78" cy="100" r="2.7" fill="#0f172a"/>
+  <line x1="78" y1="100" x2="233" y2="100" stroke="#0f172a" stroke-width="1.5"/>
+  <!-- Q0 -> XOR bottom -->
+  <circle cx="114" cy="114" r="2.7" fill="#0f172a"/>
+  <line x1="114" y1="114" x2="233" y2="114" stroke="#0f172a" stroke-width="1.5"/>
+  <!-- XOR out -> FF1 D -->
+  <line x1="277" y1="107" x2="405" y2="107" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="345" y="101" text-anchor="middle" font-size="10" font-weight="700" fill="#2563eb">D₁ = Q₁ ⊕ Q₀</text>
+
+  <!-- D0 = Q0' . (Q1'.TA' + Q1.TB') -->
+  <!-- AND_A: Q1' . TA' at (205, 170) -->
+  <use href="#and2" x="205" y="170"/>
+  <circle cx="96" cy="177" r="2.7" fill="#0f172a"/>
+  <line x1="96" y1="177" x2="205" y2="177" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="173" y1="191" x2="205" y2="191" stroke="#0f172a" stroke-width="1.5"/>
+
+  <!-- AND_B: Q1 . TB' at (205, 228) -->
+  <use href="#and2" x="205" y="228"/>
+  <circle cx="78" cy="235" r="2.7" fill="#0f172a"/>
+  <line x1="78" y1="235" x2="205" y2="235" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="173" y1="249" x2="205" y2="249" stroke="#0f172a" stroke-width="1.5"/>
+
+  <!-- OR gate combining AND_A + AND_B at (272, 199) -->
+  <use href="#or2" x="272" y="199"/>
+  <path d="M 242 185 L 256 185 L 256 207 L 275 207" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+  <path d="M 242 243 L 256 243 L 256 221 L 275 221" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+
+  <!-- Final AND for D0 = Q0' . OR_out at (332, 212) -->
+  <use href="#and2" x="332" y="212"/>
+  <line x1="314" y1="214" x2="323" y2="214" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="323" y1="214" x2="323" y2="220" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="323" y1="220" x2="332" y2="220" stroke="#0f172a" stroke-width="1.5"/>
+  <!-- Q0' into bottom of D0 AND -->
+  <circle cx="132" cy="285" r="2.7" fill="#0f172a"/>
+  <path d="M 132 285 L 323 285 L 323 234 L 332 234" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+  <!-- D0 AND out -> FF0 D -->
+  <path d="M 369 227 L 385 227 L 385 257 L 405 257" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="382" y="218" text-anchor="middle" font-size="10" font-weight="700" fill="#2563eb">D₀</text>
+
+  <!-- D Flip-Flop 1 (Q1) at (405, 87) -->
+  <rect x="405" y="87" width="84" height="96" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="447" y="128" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">D-FF 1</text>
+  <text x="447" y="143" text-anchor="middle" font-size="9.5" fill="#475569">(MSB)</text>
+  <text x="413" y="111" font-size="10" font-weight="700">D</text>
+  <text x="481" y="111" text-anchor="end" font-size="10" font-weight="700">Q₁</text>
+  <text x="481" y="162" text-anchor="end" font-size="10" font-weight="700">Q₁'</text>
+  <polygon points="405,148 415,154 405,160" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="447" cy="187" r="3.5" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+  <text x="447" y="178" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">CLR</text>
+
+  <!-- D Flip-Flop 0 (Q0) at (405, 237) -->
+  <rect x="405" y="237" width="84" height="96" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="447" y="278" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">D-FF 0</text>
+  <text x="447" y="293" text-anchor="middle" font-size="9.5" fill="#475569">(LSB)</text>
+  <text x="413" y="261" font-size="10" font-weight="700">D</text>
+  <text x="481" y="261" text-anchor="end" font-size="10" font-weight="700">Q₀</text>
+  <text x="481" y="312" text-anchor="end" font-size="10" font-weight="700">Q₀'</text>
+  <polygon points="405,298 415,304 405,310" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="447" cy="337" r="3.5" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+  <text x="447" y="328" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">CLR</text>
+
+  <!-- CLK and RST_N bus -->
+  <text x="14" y="362" font-size="11" font-weight="700" fill="#0f172a">CLK</text>
+  <path d="M 42 358 L 392 358 L 392 154 L 405 154" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+  <circle cx="392" cy="304" r="2.7" fill="#0f172a"/>
+  <line x1="392" y1="304" x2="405" y2="304" stroke="#0f172a" stroke-width="1.5"/>
+
+  <text x="14" y="388" font-size="11" font-weight="700" fill="#2563eb">RST_N</text>
+  <path d="M 55 384 L 447 384 L 447 341" fill="none" stroke="#2563eb" stroke-width="1.4"/>
+  <path d="M 378 384 L 378 202 L 447 202 L 447 191" fill="none" stroke="#2563eb" stroke-width="1.4"/>
+  <circle cx="378" cy="384" r="2.5" fill="#2563eb"/>
+
+  <!-- Output Buses (Q1, Q1', Q0, Q0') at x=535, 553, 571, 589 -->
+  <line x1="535" y1="55" x2="535" y2="395" stroke="#475569" stroke-width="1.4"/>
+  <line x1="553" y1="55" x2="553" y2="395" stroke="#475569" stroke-width="1.4"/>
+  <line x1="571" y1="55" x2="571" y2="395" stroke="#475569" stroke-width="1.4"/>
+  <line x1="589" y1="55" x2="589" y2="395" stroke="#475569" stroke-width="1.4"/>
+  <text x="535" y="47" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">Q₁</text>
+  <text x="553" y="47" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">Q₁'</text>
+  <text x="571" y="47" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">Q₀</text>
+  <text x="589" y="47" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">Q₀'</text>
+
+  <!-- Connect FF outputs to Output Buses AND route back to Feedback Rails -->
+  <!-- Q1 -->
+  <line x1="489" y1="107" x2="535" y2="107" stroke="#0f172a" stroke-width="1.6"/>
+  <circle cx="535" cy="107" r="2.8" fill="#0f172a"/>
+  <path d="M 535 66 L 78 66" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <circle cx="535" cy="66" r="2.4" fill="#64748b"/>
+  <!-- Q1' -->
+  <line x1="489" y1="158" x2="553" y2="158" stroke="#0f172a" stroke-width="1.6"/>
+  <circle cx="553" cy="158" r="2.8" fill="#0f172a"/>
+  <path d="M 553 74 L 96 74" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <circle cx="553" cy="74" r="2.4" fill="#64748b"/>
+  <!-- Q0 -->
+  <line x1="489" y1="257" x2="571" y2="257" stroke="#0f172a" stroke-width="1.6"/>
+  <circle cx="571" cy="257" r="2.8" fill="#0f172a"/>
+  <path d="M 571 395 L 114 395" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <circle cx="571" cy="395" r="2.4" fill="#64748b"/>
+  <!-- Q0' -->
+  <line x1="489" y1="308" x2="589" y2="308" stroke="#0f172a" stroke-width="1.6"/>
+  <circle cx="589" cy="308" r="2.8" fill="#0f172a"/>
+  <path d="M 589 405 L 132 405 L 132 395" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <circle cx="589" cy="405" r="2.4" fill="#64748b"/>
+
+  <!-- Moore Output Gates (right side x=650) -->
+  <!-- GA = Q1' . Q0' (y=68) -->
+  <use href="#and2" x="650" y="68"/>
+  <circle cx="553" cy="76" r="2.6" fill="#0f172a"/>
+  <line x1="553" y1="76" x2="650" y2="76" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="589" cy="90" r="2.6" fill="#0f172a"/>
+  <line x1="589" y1="90" x2="650" y2="90" stroke="#0f172a" stroke-width="1.4"/>
+  <line x1="687" y1="83" x2="770" y2="83" stroke="#15803d" stroke-width="2"/>
+  <circle cx="782" cy="83" r="6" fill="#16a34a" stroke="#14532d" stroke-width="1.2"/>
+  <text x="796" y="87" font-size="11" font-weight="800" fill="#15803d">G<tspan baseline-shift="sub" font-size="8">A</tspan> = Q₁'Q₀'</text>
+
+  <!-- YA = Q1' . Q0 (y=124) -->
+  <use href="#and2" x="650" y="124"/>
+  <circle cx="553" cy="132" r="2.6" fill="#0f172a"/>
+  <line x1="553" y1="132" x2="650" y2="132" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="571" cy="146" r="2.6" fill="#0f172a"/>
+  <line x1="571" y1="146" x2="650" y2="146" stroke="#0f172a" stroke-width="1.4"/>
+  <line x1="687" y1="139" x2="770" y2="139" stroke="#d97706" stroke-width="2"/>
+  <circle cx="782" cy="139" r="6" fill="#f59e0b" stroke="#92400e" stroke-width="1.2"/>
+  <text x="796" y="143" font-size="11" font-weight="800" fill="#b45309">Y<tspan baseline-shift="sub" font-size="8">A</tspan> = Q₁'Q₀</text>
+
+  <!-- RA = Q1 (direct wire at y=195) -->
+  <circle cx="535" cy="195" r="2.6" fill="#0f172a"/>
+  <line x1="535" y1="195" x2="770" y2="195" stroke="#dc2626" stroke-width="2"/>
+  <circle cx="782" cy="195" r="6" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.2"/>
+  <text x="796" y="199" font-size="11" font-weight="800" fill="#b91c1c">R<tspan baseline-shift="sub" font-size="8">A</tspan> = Q₁</text>
+
+  <!-- GB = Q1 . Q0' (y=232) -->
+  <use href="#and2" x="650" y="232"/>
+  <circle cx="535" cy="240" r="2.6" fill="#0f172a"/>
+  <line x1="535" y1="240" x2="650" y2="240" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="589" cy="254" r="2.6" fill="#0f172a"/>
+  <line x1="589" y1="254" x2="650" y2="254" stroke="#0f172a" stroke-width="1.4"/>
+  <line x1="687" y1="247" x2="770" y2="247" stroke="#15803d" stroke-width="2"/>
+  <circle cx="782" cy="247" r="6" fill="#16a34a" stroke="#14532d" stroke-width="1.2"/>
+  <text x="796" y="251" font-size="11" font-weight="800" fill="#15803d">G<tspan baseline-shift="sub" font-size="8">B</tspan> = Q₁Q₀'</text>
+
+  <!-- YB = Q1 . Q0 (y=288) -->
+  <use href="#and2" x="650" y="288"/>
+  <circle cx="535" cy="296" r="2.6" fill="#0f172a"/>
+  <line x1="535" y1="296" x2="650" y2="296" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="571" cy="310" r="2.6" fill="#0f172a"/>
+  <line x1="571" y1="310" x2="650" y2="310" stroke="#0f172a" stroke-width="1.4"/>
+  <line x1="687" y1="303" x2="770" y2="303" stroke="#d97706" stroke-width="2"/>
+  <circle cx="782" cy="303" r="6" fill="#f59e0b" stroke="#92400e" stroke-width="1.2"/>
+  <text x="796" y="307" font-size="11" font-weight="800" fill="#b45309">Y<tspan baseline-shift="sub" font-size="8">B</tspan> = Q₁Q₀</text>
+
+  <!-- RB = Q1' (direct wire at y=358) -->
+  <circle cx="553" cy="358" r="2.6" fill="#0f172a"/>
+  <line x1="553" y1="358" x2="770" y2="358" stroke="#dc2626" stroke-width="2"/>
+  <circle cx="782" cy="358" r="6" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.2"/>
+  <text x="796" y="362" font-size="11" font-weight="800" fill="#b91c1c">R<tspan baseline-shift="sub" font-size="8">B</tspan> = Q₁'</text>
+</svg>
+
+  <div class="fig-cap">Figure 1.2: Complete gate-level implementation using 2 rising-edge D flip-flops, 1 XOR, 7 AND, 1 OR, and 2 NOT gates.</div>
+</div>
+
+<div class="page-break"></div>
+
+<h2>2. Circuit 2: Mod-6 Synchronous Counter (N = 6, Range 5 ≤ N ≤ 10)</h2>
+
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;">2.1 Counter Specification</h3>
+    <ul>
+      <li><b>Modulus:</b> <code>N = 6</code>, requiring <code>⌈log₂(6)⌉ = 3</code> rising-edge D flip-flops (<code>Q<sub>2</sub>, Q<sub>1</sub>, Q<sub>0</sub></code>).</li>
+      <li><b>Count Sequence:</b> <code>000 → 001 → 010 → 011 → 100 → 101 → 000</code>.</li>
+      <li><b>Terminal Count (<code>TC</code>):</b> Asserted (<code>1</code>) exclusively in state <code>5 = 101₂</code> to trigger wrap-around and cascade downstream stages.</li>
+      <li><b>Unused States (<code>110, 111</code>):</b> Explicitly mapped to <code>000</code> for 1-cycle self-recovery (lockout-free).</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">2.2 State Transition, TC &amp; Wrap Table</h3>
+    <table>
+      <tr><th>Dec</th><th>Q<sub>2</sub></th><th>Q<sub>1</sub></th><th>Q<sub>0</sub></th><th>Next</th><th>D<sub>2</sub></th><th>D<sub>1</sub></th><th>D<sub>0</sub></th><th>TC</th><th>WRAP</th><th>Action</th></tr>
+      <tr class="">
+    <td>0</td><td>0</td><td>0</td><td>0</td>
+    <td>1</td><td class="hl">0</td><td class="hl">0</td><td class="hl">1</td>
+    <td class="">0</td>
+    <td class="">0</td>
+    <td style="text-align:left;padding-left:8px;">Increment (+1)</td>
+  </tr><tr class="">
+    <td>1</td><td>0</td><td>0</td><td>1</td>
+    <td>2</td><td class="hl">0</td><td class="hl">1</td><td class="hl">0</td>
+    <td class="">0</td>
+    <td class="">0</td>
+    <td style="text-align:left;padding-left:8px;">Increment (+1)</td>
+  </tr><tr class="">
+    <td>2</td><td>0</td><td>1</td><td>0</td>
+    <td>3</td><td class="hl">0</td><td class="hl">1</td><td class="hl">1</td>
+    <td class="">0</td>
+    <td class="">0</td>
+    <td style="text-align:left;padding-left:8px;">Increment (+1)</td>
+  </tr><tr class="">
+    <td>3</td><td>0</td><td>1</td><td>1</td>
+    <td>4</td><td class="hl">1</td><td class="hl">0</td><td class="hl">0</td>
+    <td class="">0</td>
+    <td class="">0</td>
+    <td style="text-align:left;padding-left:8px;">Increment (+1)</td>
+  </tr><tr class="">
+    <td>4</td><td>1</td><td>0</td><td>0</td>
+    <td>5</td><td class="hl">1</td><td class="hl">0</td><td class="hl">1</td>
+    <td class="">0</td>
+    <td class="">0</td>
+    <td style="text-align:left;padding-left:8px;">Increment (+1)</td>
+  </tr><tr class="row-tc">
+    <td>5</td><td>1</td><td>0</td><td>1</td>
+    <td>0</td><td class="hl">0</td><td class="hl">0</td><td class="hl">0</td>
+    <td class="tc-on">1</td>
+    <td class="wrap-on">1</td>
+    <td style="text-align:left;padding-left:8px;">Terminal Count → Wrap</td>
+  </tr><tr class="row-unused">
+    <td>6</td><td>1</td><td>1</td><td>0</td>
+    <td>0</td><td class="hl">0</td><td class="hl">0</td><td class="hl">0</td>
+    <td class="">0</td>
+    <td class="wrap-on">1</td>
+    <td style="text-align:left;padding-left:8px;">Unused (Self-Recover)</td>
+  </tr><tr class="row-unused">
+    <td>7</td><td>1</td><td>1</td><td>1</td>
+    <td>0</td><td class="hl">0</td><td class="hl">0</td><td class="hl">0</td>
+    <td class="">0</td>
+    <td class="wrap-on">1</td>
+    <td style="text-align:left;padding-left:8px;">Unused (Self-Recover)</td>
+  </tr>
+    </table>
+  </div>
+</div>
+
+<div class="fig-box">
+  
+<svg viewBox="0 0 740 205" width="100%" style="font-family:'Segoe UI',Arial,sans-serif;">
+  <defs>
+    <marker id="arr2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-rec" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <!-- Valid States 0..5 in a clean horizontal/loop layout -->
+  
+      <g transform="translate(68,82)">
+        <circle r="31" fill="#eff6ff" stroke="#2563eb" stroke-width="2.1"/>
+        <text y="-3" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">000</text>
+        <text y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">Count 0</text>
+      </g>
+    
+      <g transform="translate(170,82)">
+        <circle r="31" fill="#eff6ff" stroke="#2563eb" stroke-width="2.1"/>
+        <text y="-3" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">001</text>
+        <text y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">Count 1</text>
+      </g>
+    
+      <g transform="translate(272,82)">
+        <circle r="31" fill="#eff6ff" stroke="#2563eb" stroke-width="2.1"/>
+        <text y="-3" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">010</text>
+        <text y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">Count 2</text>
+      </g>
+    
+      <g transform="translate(374,82)">
+        <circle r="31" fill="#eff6ff" stroke="#2563eb" stroke-width="2.1"/>
+        <text y="-3" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">011</text>
+        <text y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">Count 3</text>
+      </g>
+    
+      <g transform="translate(476,82)">
+        <circle r="31" fill="#eff6ff" stroke="#2563eb" stroke-width="2.1"/>
+        <text y="-3" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">100</text>
+        <text y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">Count 4</text>
+      </g>
+    
+      <g transform="translate(578,82)">
+        <circle r="31" fill="#fef3c7" stroke="#d97706" stroke-width="2.1"/>
+        <text y="-3" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">101</text>
+        <text y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">5 (TC=1)</text>
+      </g>
+    
+  <!-- Forward arrows 0->1->2->3->4->5 -->
+  <line x1="100" y1="82" x2="136" y2="82" stroke="#334155" stroke-width="1.8" marker-end="url(#arr2)"/><line x1="202" y1="82" x2="238" y2="82" stroke="#334155" stroke-width="1.8" marker-end="url(#arr2)"/><line x1="304" y1="82" x2="340" y2="82" stroke="#334155" stroke-width="1.8" marker-end="url(#arr2)"/><line x1="406" y1="82" x2="442" y2="82" stroke="#334155" stroke-width="1.8" marker-end="url(#arr2)"/><line x1="508" y1="82" x2="544" y2="82" stroke="#334155" stroke-width="1.8" marker-end="url(#arr2)"/>
+  <!-- Wrap around 5 -> 0 -->
+  <path d="M 578 50 C 578 12, 68 12, 68 48" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arr2)"/>
+  <rect x="255" y="8" width="136" height="17" rx="4" fill="#fff"/>
+  <text x="323" y="20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">TC = 1 (Wrap 5 → 0)</text>
+
+  <!-- Unused self-recovery states 6 (110) and 7 (111) -->
+  <g transform="translate(220,165)">
+    <circle r="24" fill="#fef2f2" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="4,2"/>
+    <text y="-2" text-anchor="middle" font-size="11" font-weight="800" fill="#991b1b">110</text>
+    <text y="11" text-anchor="middle" font-size="9" fill="#b91c1c">(6)</text>
+  </g>
+  <g transform="translate(340,165)">
+    <circle r="24" fill="#fef2f2" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="4,2"/>
+    <text y="-2" text-anchor="middle" font-size="11" font-weight="800" fill="#991b1b">111</text>
+    <text y="11" text-anchor="middle" font-size="9" fill="#b91c1c">(7)</text>
+  </g>
+  <path d="M 196 165 Q 68 165 68 117" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arr-rec)"/>
+  <path d="M 326 144 C 280 124, 115 124, 82 110" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arr-rec)"/>
+  <text x="392" y="162" font-size="10" font-weight="600" fill="#991b1b">Unused states 110, 111 self-recover to 000</text>
+  <text x="392" y="177" font-size="10" font-weight="600" fill="#991b1b">in 1 CLK edge (WRAP = 1)</text>
+</svg>
+
+  <div class="fig-cap">Figure 2.1: Mod-6 state transition diagram with terminal-count wrap (5 → 0) and 1-cycle self-recovery from unused states (6, 7).</div>
+</div>
+
+<h3>2.3 Karnaugh Maps: Next-State Equations &amp; Terminal-Count Logic</h3>
+<div class="grid-2">
+  
+    <div class="kmap-card">
+      <div class="kmap-title">Next-State D₀ (LSB)</div>
+      <svg viewBox="0 0 242 140" width="100%" style="max-width:242px;font-family:'Segoe UI',Arial,sans-serif;"><line x1="26" y1="22" x2="64" y2="54" stroke="#475569" stroke-width="1.1"/><text x="24" y="48" font-size="10" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">2</tspan></text><text x="61" y="28" text-anchor="end" font-size="10" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">1</tspan>Q<tspan baseline-shift="sub" font-size="7.5">0</tspan></text><text x="84" y="47" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">00</text><text x="124" y="47" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">01</text><text x="164" y="47" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">11</text><text x="204" y="47" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">10</text><text x="55" y="75" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">0</text><rect x="64" y="54" width="40" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="84" y="75.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">1</text><rect x="104" y="54" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="124" y="75.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="144" y="54" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="164" y="75.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="184" y="54" width="40" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="204" y="75.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">1</text><text x="55" y="109" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">1</text><rect x="64" y="88" width="40" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="84" y="109.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">1</text><rect x="104" y="88" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="124" y="109.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="144" y="88" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="164" y="109.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="184" y="88" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="204" y="109.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="64" y="54" width="160" height="68" fill="none" stroke="#334155" stroke-width="1.5"/><path d="M 62 58 L 100 58 Q 104 58 104 63 L 104 79 Q 104 84 100 84 L 62 84" fill="#2563eb" fill-opacity="0.13" stroke="#2563eb" stroke-width="1.9"/><path d="M 226 58 L 188 58 Q 184 58 184 63 L 184 79 Q 184 84 188 84 L 226 84" fill="#2563eb" fill-opacity="0.13" stroke="#2563eb" stroke-width="1.9"/><rect x="70" y="60" width="28" height="56" rx="7" ry="7" fill="#059669" fill-opacity="0.13" stroke="#059669" stroke-width="1.9"/></svg>
+      <div class="kmap-eq">D<sub>0</sub> = Q<sub>2</sub>'Q<sub>0</sub>' + Q<sub>1</sub>'Q<sub>0</sub>' = <b>Q<sub>0</sub>' · (Q<sub>2</sub> · Q<sub>1</sub>)'</b></div>
+    </div>
+  
+  
+    <div class="kmap-card">
+      <div class="kmap-title">Next-State D₁ (Middle Bit)</div>
+      <svg viewBox="0 0 242 140" width="100%" style="max-width:242px;font-family:'Segoe UI',Arial,sans-serif;"><line x1="26" y1="22" x2="64" y2="54" stroke="#475569" stroke-width="1.1"/><text x="24" y="48" font-size="10" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">2</tspan></text><text x="61" y="28" text-anchor="end" font-size="10" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">1</tspan>Q<tspan baseline-shift="sub" font-size="7.5">0</tspan></text><text x="84" y="47" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">00</text><text x="124" y="47" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">01</text><text x="164" y="47" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">11</text><text x="204" y="47" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">10</text><text x="55" y="75" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">0</text><rect x="64" y="54" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="84" y="75.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="104" y="54" width="40" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="124" y="75.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">1</text><rect x="144" y="54" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="164" y="75.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="184" y="54" width="40" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="204" y="75.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">1</text><text x="55" y="109" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">1</text><rect x="64" y="88" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="84" y="109.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="104" y="88" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="124" y="109.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="144" y="88" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="164" y="109.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="184" y="88" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="204" y="109.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="64" y="54" width="160" height="68" fill="none" stroke="#334155" stroke-width="1.5"/><rect x="108" y="58" width="32" height="26" rx="7" ry="7" fill="#2563eb" fill-opacity="0.13" stroke="#2563eb" stroke-width="1.9"/><rect x="188" y="58" width="32" height="26" rx="7" ry="7" fill="#9333ea" fill-opacity="0.13" stroke="#9333ea" stroke-width="1.9"/></svg>
+      <div class="kmap-eq">D<sub>1</sub> = Q<sub>2</sub>'Q<sub>1</sub>'Q<sub>0</sub> + Q<sub>2</sub>'Q<sub>1</sub>Q<sub>0</sub>' = <b>Q<sub>2</sub>' · (Q<sub>1</sub> ⊕ Q<sub>0</sub>)</b></div>
+    </div>
+  
+  
+    <div class="kmap-card">
+      <div class="kmap-title">Next-State D₂ (MSB)</div>
+      <svg viewBox="0 0 242 140" width="100%" style="max-width:242px;font-family:'Segoe UI',Arial,sans-serif;"><line x1="26" y1="22" x2="64" y2="54" stroke="#475569" stroke-width="1.1"/><text x="24" y="48" font-size="10" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">2</tspan></text><text x="61" y="28" text-anchor="end" font-size="10" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">1</tspan>Q<tspan baseline-shift="sub" font-size="7.5">0</tspan></text><text x="84" y="47" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">00</text><text x="124" y="47" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">01</text><text x="164" y="47" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">11</text><text x="204" y="47" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">10</text><text x="55" y="75" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">0</text><rect x="64" y="54" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="84" y="75.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="104" y="54" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="124" y="75.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="144" y="54" width="40" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="164" y="75.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">1</text><rect x="184" y="54" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="204" y="75.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><text x="55" y="109" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">1</text><rect x="64" y="88" width="40" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="84" y="109.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">1</text><rect x="104" y="88" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="124" y="109.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="144" y="88" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="164" y="109.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="184" y="88" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="204" y="109.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="64" y="54" width="160" height="68" fill="none" stroke="#334155" stroke-width="1.5"/><rect x="148" y="58" width="32" height="26" rx="7" ry="7" fill="#2563eb" fill-opacity="0.13" stroke="#2563eb" stroke-width="1.9"/><rect x="68" y="92" width="32" height="26" rx="7" ry="7" fill="#dc2626" fill-opacity="0.13" stroke="#dc2626" stroke-width="1.9"/></svg>
+      <div class="kmap-eq"><b>D<sub>2</sub> = Q<sub>2</sub>'Q<sub>1</sub>Q<sub>0</sub> + Q<sub>2</sub>Q<sub>1</sub>'Q<sub>0</sub>'</b></div>
+    </div>
+  
+  
+    <div class="kmap-card">
+      <div class="kmap-title">Terminal Count Output (TC)</div>
+      <svg viewBox="0 0 242 140" width="100%" style="max-width:242px;font-family:'Segoe UI',Arial,sans-serif;"><line x1="26" y1="22" x2="64" y2="54" stroke="#475569" stroke-width="1.1"/><text x="24" y="48" font-size="10" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">2</tspan></text><text x="61" y="28" text-anchor="end" font-size="10" font-weight="700" fill="#1e293b">Q<tspan baseline-shift="sub" font-size="7.5">1</tspan>Q<tspan baseline-shift="sub" font-size="7.5">0</tspan></text><text x="84" y="47" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">00</text><text x="124" y="47" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">01</text><text x="164" y="47" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">11</text><text x="204" y="47" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">10</text><text x="55" y="75" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">0</text><rect x="64" y="54" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="84" y="75.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="104" y="54" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="124" y="75.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="144" y="54" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="164" y="75.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="184" y="54" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="204" y="75.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><text x="55" y="109" text-anchor="end" font-size="10.5" font-weight="600" fill="#334155">1</text><rect x="64" y="88" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="84" y="109.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="104" y="88" width="40" height="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><text x="124" y="109.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">1</text><rect x="144" y="88" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="164" y="109.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="184" y="88" width="40" height="34" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><text x="204" y="109.5" text-anchor="middle" font-size="13" font-weight="400" fill="#94a3b8">0</text><rect x="64" y="54" width="160" height="68" fill="none" stroke="#334155" stroke-width="1.5"/><rect x="108" y="92" width="32" height="26" rx="7" ry="7" fill="#d97706" fill-opacity="0.13" stroke="#d97706" stroke-width="1.9"/></svg>
+      <div class="kmap-eq"><b>TC = Q<sub>2</sub> · Q<sub>1</sub>' · Q<sub>0</sub></b> (asserted at 5 = 101₂)</div>
+    </div>
+  
+</div>
+
+<div class="proof-box">
+  <b>2.4 Algebraic &amp; Inductive Wrap-Around Proof</b><br>
+  Let a standard 3-bit synchronous up-counter have increment functions <code>INC<sub>0</sub> = Q<sub>0</sub>'</code>, <code>INC<sub>1</sub> = Q<sub>1</sub> ⊕ Q<sub>0</sub></code>, and <code>INC<sub>2</sub> = Q<sub>2</sub> ⊕ (Q<sub>1</sub>Q<sub>0</sub>)</code>.
+  Define Terminal Count <code>TC = Q<sub>2</sub>Q<sub>1</sub>'Q<sub>0</sub></code> and internal synchronous clear <code>WRAP = TC + Q<sub>2</sub>Q<sub>1</sub> = Q<sub>2</sub>(Q<sub>1</sub> + Q<sub>0</sub>)</code>, so <code>WRAP' = Q<sub>2</sub>' + Q<sub>1</sub>'Q<sub>0</sub>'</code>. Gating every flip-flop input by <code>D<sub>i</sub> = INC<sub>i</sub> · WRAP'</code> gives:
+  <ul>
+    <li><code>D<sub>0</sub> = Q<sub>0</sub>'(Q<sub>2</sub>' + Q<sub>1</sub>'Q<sub>0</sub>') = Q<sub>0</sub>'(Q<sub>2</sub>' + Q<sub>1</sub>') = Q<sub>0</sub>'(Q<sub>2</sub>Q<sub>1</sub>)'</code></li>
+    <li><code>D<sub>1</sub> = (Q<sub>1</sub> ⊕ Q<sub>0</sub>)(Q<sub>2</sub>' + Q<sub>1</sub>'Q<sub>0</sub>') = Q<sub>2</sub>'(Q<sub>1</sub> ⊕ Q<sub>0</sub>)</code> &nbsp;(since <code>(Q<sub>1</sub> ⊕ Q<sub>0</sub>)Q<sub>1</sub>'Q<sub>0</sub>' = 0</code>)</li>
+    <li><code>D<sub>2</sub> = (Q<sub>2</sub> ⊕ Q<sub>1</sub>Q<sub>0</sub>)(Q<sub>2</sub>' + Q<sub>1</sub>'Q<sub>0</sub>') = Q<sub>2</sub>'Q<sub>1</sub>Q<sub>0</sub> + Q<sub>2</sub>Q<sub>1</sub>'Q<sub>0</sub>'</code></li>
+  </ul>
+  <b>Proof of Correct Modulo-6 Behavior:</b>
+  (1) <i>Count Step (0 ≤ k ≤ 4):</i> Either <code>Q<sub>2</sub> = 0</code> or <code>(Q<sub>2</sub>, Q<sub>1</sub>, Q<sub>0</sub>) = (1, 0, 0)</code>; in all five cases <code>WRAP = 0</code>, so <code>D = INC(Q) = k + 1</code>.
+  (2) <i>Terminal Wrap (k = 5 = 101₂):</i> <code>TC = 1 · 1 · 1 = 1 ⇒ WRAP = 1 ⇒ WRAP' = 0</code>, forcing <code>(D<sub>2</sub>, D<sub>1</sub>, D<sub>0</sub>) = (0, 0, 0)</code> so the next rising <code>CLK</code> edge wraps synchronously to <code>000</code>.
+  (3) <i>Lockout Immunity (k ∈ {6, 7}):</i> <code>Q<sub>2</sub> = 1</code> and <code>Q<sub>1</sub> = 1 ⇒ WRAP = 1</code>, resetting to <code>000</code> in exactly one clock cycle while keeping <code>TC = 0</code>.
+</div>
+
+<div class="page-break"></div>
+
+<h3>2.5 Timing Waveform &amp; Final Gate / Flip-Flop Diagram (Mod-6 Counter)</h3>
+
+<div class="fig-box" style="padding:7px 10px;margin:6px 0;">
+  <svg viewBox="0 0 668 185" width="94%" style="display:block;margin:0 auto;font-family:'Segoe UI',Arial,sans-serif;" style="font-family:'Segoe UI',Arial,sans-serif;"><line x1="72" y1="15" x2="72" y2="175" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,2"/><line x1="144" y1="15" x2="144" y2="175" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,2"/><line x1="216" y1="15" x2="216" y2="175" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,2"/><line x1="288" y1="15" x2="288" y2="175" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,2"/><line x1="360" y1="15" x2="360" y2="175" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,2"/><line x1="432" y1="15" x2="432" y2="175" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,2"/><line x1="504" y1="15" x2="504" y2="175" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,2"/><line x1="576" y1="15" x2="576" y2="175" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,2"/><line x1="648" y1="15" x2="648" y2="175" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,2"/><text x="12" y="34" font-size="11" font-weight="700" fill="#0f172a">CLK</text><path d="M 72 40 L 72 22 L 108 22 L 108 40 L 144 40 L 144 22 L 180 22 L 180 40 L 216 40 L 216 22 L 252 22 L 252 40 L 288 40 L 288 22 L 324 22 L 324 40 L 360 40 L 360 22 L 396 22 L 396 40 L 432 40 L 432 22 L 468 22 L 468 40 L 504 40 L 504 22 L 540 22 L 540 40 L 576 40 L 576 22 L 612 22 L 612 40 L 648 40" fill="none" stroke="#2563eb" stroke-width="1.8"/><text x="12" y="70" font-size="11" font-weight="700" fill="#0f172a">Q₀ (LSB)</text><path d="M 72 72 L 144 72 L 144 56 L 216 56 L 216 72 L 288 72 L 288 56 L 360 56 L 360 72 L 432 72 L 432 56 L 504 56 L 504 72 L 576 72 L 576 56 L 648 56" fill="none" stroke="#0f172a" stroke-width="1.8"/><text x="12" y="98" font-size="11" font-weight="700" fill="#0f172a">Q₁</text><path d="M 72 100 L 144 100 L 216 100 L 216 84 L 288 84 L 360 84 L 360 100 L 432 100 L 504 100 L 576 100 L 648 100" fill="none" stroke="#0f172a" stroke-width="1.8"/><text x="12" y="126" font-size="11" font-weight="700" fill="#0f172a">Q₂ (MSB)</text><path d="M 72 128 L 144 128 L 216 128 L 288 128 L 360 128 L 360 112 L 432 112 L 504 112 L 504 128 L 576 128 L 648 128" fill="none" stroke="#0f172a" stroke-width="1.8"/><text x="12" y="154" font-size="11" font-weight="700" fill="#0f172a">TC (5)</text><path d="M 72 156 L 144 156 L 216 156 L 288 156 L 360 156 L 432 156 L 432 140 L 504 140 L 504 156 L 576 156 L 648 156" fill="none" stroke="#d97706" stroke-width="1.8"/><text x="108" y="176" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">000 (0)</text><text x="180" y="176" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">001 (1)</text><text x="252" y="176" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">010 (2)</text><text x="324" y="176" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">011 (3)</text><text x="396" y="176" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">100 (4)</text><text x="468" y="176" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">101 (5)</text><text x="540" y="176" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">000 (0)</text><text x="612" y="176" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">001 (1)</text></svg>
+  <div class="fig-cap">Figure 2.2: Synchronous timing diagram across 8 clock cycles showing TC asserting throughout state 5 (101₂) and clean synchronous wrap to 000₂.</div>
+</div>
+
+<div class="fig-box" style="padding:7px 10px;margin:6px 0;">
+  
+<svg viewBox="0 0 880 390" width="92%" style="display:block;margin:0 auto;font-family:'Segoe UI',Arial,sans-serif;background:#ffffff;" style="font-family:'Segoe UI',Arial,sans-serif;background:#ffffff;">
+  <defs>
+    <g id="m_and2">
+      <path d="M 0 0 L 22 0 A 15 15 0 0 1 22 30 L 0 30 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="1.7"/>
+    </g>
+    <g id="m_and3">
+      <path d="M 0 0 L 24 0 A 17 17 0 0 1 24 34 L 0 34 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="1.7"/>
+    </g>
+    <g id="m_nand2">
+      <path d="M 0 0 L 20 0 A 14 14 0 0 1 20 28 L 0 28 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="1.7"/>
+      <circle cx="38" cy="14" r="3.8" fill="#fff" stroke="#0f172a" stroke-width="1.7"/>
+    </g>
+    <g id="m_or2">
+      <path d="M 0 0 Q 10 15 0 30 L 18 30 Q 34 30 42 15 Q 34 0 18 0 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="1.7"/>
+    </g>
+    <g id="m_xor2">
+      <path d="M -6 0 Q 4 15 -6 30" fill="none" stroke="#0f172a" stroke-width="1.7"/>
+      <path d="M 0 0 Q 10 15 0 30 L 18 30 Q 34 30 42 15 Q 34 0 18 0 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="1.7"/>
+    </g>
+  </defs>
+
+  <text x="200" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">SYNCHRONOUS NEXT-STATE LOGIC</text>
+  <text x="530" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">3-BIT COUNTER REGISTER</text>
+  <text x="770" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">TERMINAL COUNT</text>
+
+  <!-- 6 Feedback Vertical Rails on left: Q2, Q2', Q1, Q1', Q0, Q0' -->
+  <!-- x = 44, 62, 80, 98, 116, 134 -->
+  
+    <line x1="44" y1="42" x2="44" y2="352" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <text x="44" y="35" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Q₂</text>
+  
+    <line x1="62" y1="42" x2="62" y2="352" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <text x="62" y="35" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Q₂'</text>
+  
+    <line x1="80" y1="42" x2="80" y2="352" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <text x="80" y="35" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Q₁</text>
+  
+    <line x1="98" y1="42" x2="98" y2="352" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <text x="98" y="35" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Q₁'</text>
+  
+    <line x1="116" y1="42" x2="116" y2="352" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <text x="116" y="35" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Q₀</text>
+  
+    <line x1="134" y1="42" x2="134" y2="352" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <text x="134" y="35" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Q₀'</text>
+  
+
+  <!-- D2 = Q2' Q1 Q0 + Q2 Q1' Q0' -->
+  <!-- AND3 top: Q2', Q1, Q0 at (200, 48) -->
+  <use href="#m_and3" x="200" y="48"/>
+  <circle cx="62" cy="56" r="2.6" fill="#0f172a"/><line x1="62" y1="56" x2="200" y2="56" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="80" cy="65" r="2.6" fill="#0f172a"/><line x1="80" y1="65" x2="200" y2="65" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="116" cy="74" r="2.6" fill="#0f172a"/><line x1="116" y1="74" x2="200" y2="74" stroke="#0f172a" stroke-width="1.4"/>
+
+  <!-- AND3 bot: Q2, Q1', Q0' at (200, 96) -->
+  <use href="#m_and3" x="200" y="96"/>
+  <circle cx="44" cy="104" r="2.6" fill="#0f172a"/><line x1="44" y1="104" x2="200" y2="104" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="98" cy="113" r="2.6" fill="#0f172a"/><line x1="98" y1="113" x2="200" y2="113" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="134" cy="122" r="2.6" fill="#0f172a"/><line x1="134" y1="122" x2="200" y2="122" stroke="#0f172a" stroke-width="1.4"/>
+
+  <!-- OR2 for D2 at (285, 74) -->
+  <use href="#m_or2" x="285" y="74"/>
+  <path d="M 241 65 L 262 65 L 262 82 L 288 82" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  <path d="M 241 113 L 262 113 L 262 96 L 288 96" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  <path d="M 327 89 L 470 89" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="398" y="83" text-anchor="middle" font-size="10" font-weight="700" fill="#2563eb">D₂ = Q₂'Q₁Q₀ + Q₂Q₁'Q₀'</text>
+
+  <!-- D1 = Q2' . (Q1 XOR Q0) -->
+  <use href="#m_xor2" x="205" y="172"/>
+  <circle cx="80" cy="180" r="2.6" fill="#0f172a"/><line x1="80" y1="180" x2="203" y2="180" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="116" cy="194" r="2.6" fill="#0f172a"/><line x1="116" y1="194" x2="203" y2="194" stroke="#0f172a" stroke-width="1.4"/>
+
+  <use href="#m_and2" x="285" y="162"/>
+  <circle cx="62" cy="168" r="2.6" fill="#0f172a"/><line x1="62" y1="168" x2="285" y2="168" stroke="#0f172a" stroke-width="1.4"/>
+  <path d="M 247 187 L 268 187 L 268 183 L 285 183" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  <path d="M 322 177 L 470 177" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="398" y="171" text-anchor="middle" font-size="10" font-weight="700" fill="#2563eb">D₁ = Q₂' · (Q₁ ⊕ Q₀)</text>
+
+  <!-- D0 = Q0' . (Q2 . Q1)' -->
+  <use href="#m_nand2" x="200" y="236"/>
+  <circle cx="44" cy="244" r="2.6" fill="#0f172a"/><line x1="44" y1="244" x2="200" y2="244" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="80" cy="256" r="2.6" fill="#0f172a"/><line x1="80" y1="256" x2="200" y2="256" stroke="#0f172a" stroke-width="1.4"/>
+
+  <use href="#m_and2" x="285" y="246"/>
+  <path d="M 242 250 L 265 250 L 265 254 L 285 254" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="134" cy="276" r="2.6" fill="#0f172a"/>
+  <path d="M 134 276 L 265 276 L 265 268 L 285 268" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  <path d="M 322 261 L 470 261" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="398" y="255" text-anchor="middle" font-size="10" font-weight="700" fill="#2563eb">D₀ = Q₀' · (Q₂Q₁)'</text>
+
+  <!-- 3 D Flip-Flops at x=470: FF2 (y=72), FF1 (y=160), FF0 (y=244) -->
+  
+    <rect x="470" y="72" width="86" height="72" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="513" y="104" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">D-FF 2</text>
+    <text x="513" y="118" text-anchor="middle" font-size="9" fill="#475569">Q₂ (MSB)</text>
+    <text x="478" y="93" font-size="10" font-weight="700">D</text>
+    <text x="548" y="93" text-anchor="end" font-size="10" font-weight="700">Q₂</text>
+    <text x="548" y="128" text-anchor="end" font-size="10" font-weight="700">Q₂'</text>
+    <polygon points="470,118 480,124 470,130" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <circle cx="513" cy="148" r="3.2" fill="#fff" stroke="#0f172a" stroke-width="1.4"/>
+  
+    <rect x="470" y="160" width="86" height="72" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="513" y="192" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">D-FF 1</text>
+    <text x="513" y="206" text-anchor="middle" font-size="9" fill="#475569">Q₁</text>
+    <text x="478" y="181" font-size="10" font-weight="700">D</text>
+    <text x="548" y="181" text-anchor="end" font-size="10" font-weight="700">Q₁</text>
+    <text x="548" y="216" text-anchor="end" font-size="10" font-weight="700">Q₁'</text>
+    <polygon points="470,206 480,212 470,218" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <circle cx="513" cy="236" r="3.2" fill="#fff" stroke="#0f172a" stroke-width="1.4"/>
+  
+    <rect x="470" y="244" width="86" height="72" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="513" y="276" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">D-FF 0</text>
+    <text x="513" y="290" text-anchor="middle" font-size="9" fill="#475569">Q₀ (LSB)</text>
+    <text x="478" y="265" font-size="10" font-weight="700">D</text>
+    <text x="548" y="265" text-anchor="end" font-size="10" font-weight="700">Q₀</text>
+    <text x="548" y="300" text-anchor="end" font-size="10" font-weight="700">Q₀'</text>
+    <polygon points="470,290 480,296 470,302" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+    <circle cx="513" cy="320" r="3.2" fill="#fff" stroke="#0f172a" stroke-width="1.4"/>
+  
+
+  <!-- Common CLK & RST_N -->
+  <text x="385" y="344" font-size="11" font-weight="700" fill="#0f172a">CLK</text>
+  <path d="M 412 340 L 456 340 L 456 124 L 470 124" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+  <circle cx="456" cy="212" r="2.6" fill="#0f172a"/><line x1="456" y1="212" x2="470" y2="212" stroke="#0f172a" stroke-width="1.5"/>
+  <circle cx="456" cy="296" r="2.6" fill="#0f172a"/><line x1="456" y1="296" x2="470" y2="296" stroke="#0f172a" stroke-width="1.5"/>
+
+  <text x="372" y="370" font-size="11" font-weight="700" fill="#2563eb">RST_N</text>
+  <path d="M 412 366 L 513 366 L 513 320" fill="none" stroke="#2563eb" stroke-width="1.4"/>
+  <path d="M 440 366 L 440 242 L 513 242 L 513 236" fill="none" stroke="#2563eb" stroke-width="1.4"/>
+  <path d="M 440 242 L 440 154 L 513 154 L 513 148" fill="none" stroke="#2563eb" stroke-width="1.4"/>
+  <circle cx="440" cy="366" r="2.4" fill="#2563eb"/>
+  <circle cx="440" cy="242" r="2.4" fill="#2563eb"/>
+
+  <!-- Output buses on right: x=602(Q2), 618(Q1'), 634(Q0) + feedback connections -->
+  <!-- Route Q2, Q2', Q1, Q1', Q0, Q0' back to left rails AND right outputs -->
+  <line x1="556" y1="89" x2="650" y2="89" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="656" y="93" font-size="10.5" font-weight="800" fill="#0f172a">Q₂ (MSB)</text>
+
+  <line x1="556" y1="177" x2="650" y2="177" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="656" y="181" font-size="10.5" font-weight="800" fill="#0f172a">Q₁</text>
+
+  <line x1="556" y1="261" x2="650" y2="261" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="656" y="265" font-size="10.5" font-weight="800" fill="#0f172a">Q₀ (LSB)</text>
+
+  <!-- Terminal Count Gate: TC = Q2 . Q1' . Q0 at (735, 195) -->
+  <use href="#m_and3" x="735" y="195"/>
+  <!-- Q2 tap -->
+  <circle cx="602" cy="89" r="2.6" fill="#0f172a"/>
+  <path d="M 602 89 L 602 203 L 735 203" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  <!-- Q1' tap -->
+  <path d="M 556 212 L 735 212" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  <!-- Q0 tap -->
+  <circle cx="622" cy="261" r="2.6" fill="#0f172a"/>
+  <path d="M 622 261 L 622 221 L 735 221" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  <!-- TC Output -->
+  <line x1="776" y1="212" x2="825" y2="212" stroke="#d97706" stroke-width="2.2"/>
+  <text x="832" y="216" font-size="11.5" font-weight="800" fill="#b45309">TC</text>
+  <text x="802" y="203" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">Q₂Q₁'Q₀</text>
+
+  <!-- Feedback taps routed cleanly via bottom/top bus to left rails -->
+  <path d="M 588 89 L 588 38 L 44 38 L 44 42" fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3,2"/><circle cx="588" cy="89" r="2.4" fill="#64748b"/>
+  <path d="M 556 124 L 574 124 L 574 44 L 62 44" fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3,2"/>
+  <path d="M 588 177 L 588 332 L 80 332" fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3,2"/><circle cx="588" cy="177" r="2.4" fill="#64748b"/>
+  <path d="M 574 212 L 574 340 L 98 340" fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3,2"/><circle cx="574" cy="212" r="2.4" fill="#64748b"/>
+  <path d="M 610 261 L 610 348 L 116 348" fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3,2"/><circle cx="610" cy="261" r="2.4" fill="#64748b"/>
+  <path d="M 556 296 L 566 296 L 566 355 L 134 355" fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3,2"/>
+</svg>
+
+  <div class="fig-cap">Figure 2.3: Complete Mod-6 synchronous counter schematic with 3 D flip-flops, minimized next-state logic, and dedicated Terminal Count (TC) gate.</div>
+</div>
+
+<h2 style="margin:10px 0 6px 0;">3. Design Reflection: Why Moore Over Mealy for the Traffic-Light Controller</h2>
+<div class="reflection-box" style="padding:9px 12px;margin-top:4px;font-size:9.3pt;line-height:1.38;">
+  <p style="margin-bottom:0;">
+    A <b>Moore FSM</b> is strongly preferred over a Mealy FSM for a safety-critical traffic-light controller because its outputs (<code>G<sub>A</sub>, Y<sub>A</sub>, R<sub>A</sub>, G<sub>B</sub>, Y<sub>B</sub>, R<sub>B</sub></code>) depend <i>exclusively</i> on the registered flip-flop state (<code>Q<sub>1</sub>, Q<sub>0</sub></code>) rather than directly on combinational inputs (<code>T<sub>A</sub>, T<sub>B</sub></code>). Inductive-loop road sensors are physically noisy and transition asynchronously relative to the system clock; in a Mealy machine, an input pulse or switch bounce on <code>T<sub>A</sub></code> or <code>T<sub>B</sub></code> propagates straight through output gates and can induce hazardous mid-cycle lamp glitches, brief conflicting greens, or truncated yellow intervals. By isolating outputs behind the state registers, the Moore design guarantees glitch-free lamp transitions synchronized strictly to rising clock edges, enforces the algebraic mutual-exclusion invariant (<code>R<sub>A</sub> + R<sub>B</sub> = 1</code>) in every reachable state, and preserves clean timing closure. Furthermore, because this two-road intersection already requires four distinct signal phases (<code>S0–S3</code>), the Moore formulation uses the same two flip-flops as a Mealy alternative while yielding simpler output decoding (<code>R<sub>A</sub> = Q<sub>1</sub></code>, <code>R<sub>B</sub> = Q<sub>1</sub>'</code>) and straightforward formal verification.
+  </p>
+</div>
+
+</body>
+</html>
